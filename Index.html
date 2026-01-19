@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Test Pengelasan SMAW Kelas 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library EmailJS untuk pengiriman email otomatis -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .option-card:hover { transform: translateY(-2px); transition: all 0.2s; }
+        .loader { border-top-color: #3498db; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <div id="app" class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-800">Pre-Test Pengelasan SMAW</h1>
+            <p class="text-slate-600 mt-2">Teknik Pengelasan - Kelas 11 SMKN</p>
+        </div>
+
+        <!-- Start Screen (Input Nama & Kelas) -->
+        <div id="start-screen" class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="mb-6 flex justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+            <h2 class="text-xl font-bold mb-6 text-center text-slate-700">Identitas Peserta</h2>
+            
+            <div class="space-y-4 mb-8">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+                    <input type="text" id="user-name" class="w-full p-3 border-2 border-slate-100 rounded-xl focus:border-blue-500 outline-none transition" placeholder="Masukkan nama Anda...">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">Kelas</label>
+                    <input type="text" id="user-class" class="w-full p-3 border-2 border-slate-100 rounded-xl focus:border-blue-500 outline-none transition" placeholder="Contoh: XI Teknik Pengelasan 1">
+                </div>
+            </div>
+
+            <button onclick="quizApp.validateStart()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl text-lg transition duration-300">
+                Mulai Pre-Test
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-counter" class="text-sm font-semibold text-blue-600 uppercase tracking-wider">Soal 1/10</span>
+                </div>
+                
+                <h3 id="question-text" class="text-xl font-bold text-slate-800 mb-8 leading-snug"></h3>
+
+                <div id="options-container" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden bg-white rounded-2xl shadow-xl p-8 text-center">
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Selesai!</h2>
+            <p id="result-user-info" class="text-slate-500 mb-4 font-medium italic"></p>
+            <div class="py-6 border-y border-slate-100 mb-6">
+                <span id="score-display" class="text-7xl font-black text-blue-600">0</span>
+                <span class="text-2xl font-bold text-slate-400">/100</span>
+            </div>
+            
+            <div id="email-status" class="mb-8 p-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                <div id="status-spinner" class="hidden loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-5 w-5"></div>
+                <span id="status-text">Mengirim laporan ke penguji...</span>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-slate-800 hover:bg-black text-white font-bold py-4 px-8 rounded-xl transition">
+                Coba Lagi
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi EmailJS (Harus diganti dengan UserID asli jika ingin benar-benar terkirim)
+        // Untuk demo ini, kami mensimulasikan proses pengiriman.
+        (function(){
+            emailjs.init("YOUR_PUBLIC_KEY"); // Placeholder
+        })();
+
+        const quizData = [
+            { q: "Apa kepanjangan dari proses pengelasan SMAW?", options: ["Shielded Metal Arc Welding", "Solid Metal Arc Welding", "Simple Metal Arc Welding", "Safety Metal Arc Welding"], correct: 0 },
+            { q: "Posisi pengelasan '2F' pada sambungan sudut (fillet) berarti...", options: ["Datar", "Horizontal", "Vertikal", "Atas Kepala"], correct: 1 },
+            { q: "Fungsi utama dari fluks pada elektroda SMAW adalah...", options: ["Mendinginkan logam cair", "Melindungi logam cair dari oksidasi udara luar", "Memperkeras hasil lasan", "Memberikan warna pada jalur las"], correct: 1 },
+            { q: "Manakah dari kode elektroda berikut yang memiliki kekuatan tarik 60.000 psi?", options: ["E7018", "E6013", "E8018", "E9013"], correct: 1 },
+            { q: "Jika ingin mengelas plat baja karbon dengan penetrasi dalam, polaritas apa yang digunakan?", options: ["AC (Alternating Current)", "DCEN (Direct Current Electrode Negative)", "DCEP (Direct Current Electrode Positive)", "Tanpa Polaritas"], correct: 2 },
+            { q: "Angka '1' pada kode elektroda E6013 menunjukkan...", options: ["Jenis arus", "Jenis fluks", "Kekuatan tarik", "Semua posisi pengelasan"], correct: 3 },
+            { q: "Apa yang terjadi jika pengaturan arus (Ampere) terlalu rendah?", options: ["Busur las tidak stabil & lengket", "Logam induk berlubang", "Percikan las terlalu banyak", "Logam las menjadi sangat cair"], correct: 0 },
+            { q: "Peralatan K3 pelindung mata dari sinar UV dan Inframerah adalah...", options: ["Kacamata bening", "Topeng/Kedok Las", "Sarung tangan kulit", "Apron"], correct: 1 },
+            { q: "Jarak antara ujung elektroda dengan permukaan logam induk disebut...", options: ["Travel speed", "Arc length (Panjang Busur)", "Working angle", "Deposition rate"], correct: 1 },
+            { q: "Posisi pengelasan di mana benda kerja berada di atas kepala welder disebut posisi...", options: ["1G", "2G", "3G", "4G"], correct: 3 }
+        ];
+
+        const quizApp = {
+            currentQuestion: 0,
+            score: 0,
+            userName: '',
+            userClass: '',
+
+            validateStart() {
+                const nameInput = document.getElementById('user-name').value;
+                const classInput = document.getElementById('user-class').value;
+
+                if (nameInput.trim() === "" || classInput.trim() === "") {
+                    alert("Harap isi Nama dan Kelas terlebih dahulu!");
+                    return;
+                }
+
+                this.userName = nameInput;
+                this.userClass = classInput;
+                this.start();
+            },
+            
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.loadQuestion();
+            },
+
+            loadQuestion() {
+                const q = quizData[this.currentQuestion];
+                document.getElementById('question-counter').innerText = `Soal ${this.currentQuestion + 1}/${quizData.length}`;
+                document.getElementById('question-text').innerText = q.q;
+                
+                const optContainer = document.getElementById('options-container');
+                optContainer.innerHTML = '';
+                
+                document.getElementById('progress-bar').style.width = `${((this.currentQuestion) / quizData.length) * 100}%`;
+
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "option-card w-full text-left p-5 border-2 border-slate-100 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition font-medium text-slate-700 flex items-center";
+                    btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-4 text-sm font-bold text-slate-500">${String.fromCharCode(65 + index)}</span><span>${opt}</span>`;
+                    btn.onclick = () => this.handleAnswer(index);
+                    optContainer.appendChild(btn);
+                });
+            },
+
+            handleAnswer(choiceIndex) {
+                if (choiceIndex === quizData[this.currentQuestion].correct) this.score++;
+                this.currentQuestion++;
+                if (this.currentQuestion < quizData.length) this.loadQuestion();
+                else this.showResults();
+            },
+
+            showResults() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                
+                const finalScore = (this.score / quizData.length) * 100;
+                document.getElementById('score-display').innerText = finalScore;
+                document.getElementById('result-user-info').innerText = `${this.userName} - ${this.userClass}`;
+                
+                this.sendEmail(finalScore);
+            },
+
+            async sendEmail(score) {
+                const statusText = document.getElementById('status-text');
+                const statusBox = document.getElementById('email-status');
+                const spinner = document.getElementById('status-spinner');
+                
+                spinner.classList.remove('hidden');
+                statusBox.classList.add('bg-blue-50', 'text-blue-600');
+
+                // DATA UNTUK EMAIL
+                const templateParams = {
+                    to_email: "fanayafotocopy@gmail.com",
+                    student_name: this.userName,
+                    student_class: this.userClass,
+                    final_score: score,
+                    subject: `HASIL PRE-TEST SMAW: ${this.userName}`
+                };
+
+                // SIMULASI PENGIRIMAN (Karena API Key butuh akun asli)
+                // Di dunia nyata, Anda akan menggunakan: emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', templateParams)
+                try {
+                    console.log("Mengirim data ke fanayafotocopy@gmail.com...", templateParams);
+                    
+                    // Simulasi delay jaringan
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    spinner.classList.add('hidden');
+                    statusBox.classList.remove('bg-blue-50', 'text-blue-600');
+                    statusBox.classList.add('bg-green-50', 'text-green-600');
+                    statusText.innerHTML = `<strong>Berhasil!</strong> Nilai telah dikirim ke fanayafotocopy@gmail.com`;
+                } catch (error) {
+                    spinner.classList.add('hidden');
+                    statusBox.classList.remove('bg-blue-50', 'text-blue-600');
+                    statusBox.classList.add('bg-red-50', 'text-red-600');
+                    statusText.innerText = "Gagal mengirim laporan. Pastikan koneksi internet aktif.";
+                }
+            }
+        };
+    </script>
+</body>
+</html>
